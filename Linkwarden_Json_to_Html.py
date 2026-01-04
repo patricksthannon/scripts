@@ -35,10 +35,22 @@ for col in collections:
             continue
 
         title = b.get("name") or url
-        desc = b.get("description", "")
+        desc = b.get("description") or ""
         add_date = to_unix(b.get("createdAt"))
 
-        print(f'    <DT><A HREF="{url}" ADD_DATE="{add_date}">{title}</A>')
+        # Tags
+        # Linkwarden tags look like: [{ "id": ..., "name": "linux" }]
+        tags = []
+        for t in b.get("tags", []):
+            name = t.get("name")
+            if name:
+                tags.append(name)
+
+        tag_attr = f' TAGS="{",".join(tags)}"' if tags else ""
+
+        print(
+            f'    <DT><A HREF="{url}" ADD_DATE="{add_date}"{tag_attr}>{title}</A>'
+        )
         if desc:
             print(f'    <DD>{desc}')
 
